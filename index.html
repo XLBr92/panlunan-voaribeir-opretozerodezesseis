@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Te Amo, Pamella Luna</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0d0d0d;
+      overflow: hidden;
+      font-family: 'Courier New', Courier, monospace;
+      color: white;
+      text-align: center;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .frase {
+      position: absolute;
+      top: 60%;
+      width: 100%;
+      font-size: 1.5rem;
+      padding: 0 20px;
+    }
+    .destaque {
+      color: #ff4d6d;
+      font-size: 2rem;
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="frase">
+    Cada batida do meu coração sussurra gratidão por ter te encontrado.  
+    <span class="destaque">Te amo, Pamella Luna.</span>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    const particles = [];
+    const hearts = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+
+    function heartFunction(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      return { x, y };
+    }
+
+    function createHeartParticles() {
+      for (let i = 0; i < 100; i++) {
+        const t = Math.PI * 2 * Math.random();
+        const { x, y } = heartFunction(t);
+        hearts.push({
+          x: w / 2 + x * 10,
+          y: h / 2 - y * 10,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5,
+          alpha: 1,
+          size: Math.random() * 2 + 1
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < hearts.length; i++) {
+        const p = hearts[i];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 77, 109, ${p.alpha})`;
+        ctx.fill();
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.005;
+        if (p.alpha <= 0) {
+          hearts.splice(i, 1);
+          i--;
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    setInterval(createHeartParticles, 100);
+    draw();
+  </script>
+</body>
+</html>
